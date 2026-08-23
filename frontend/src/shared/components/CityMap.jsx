@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 
 import StatusBadge from "./StatusBadge";
 import { useI18n } from "../i18n";
+import { useMapTiles } from "../mapTiles";
 import {
   CATEGORIES,
   CLOSED_STATUSES,
@@ -14,19 +15,6 @@ import {
   categoryLabel,
   statusColor,
 } from "../constants";
-
-const LIGHT_TILE_URL =
-  import.meta.env.VITE_MAP_TILE_URL ??
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-const LIGHT_TILE_ATTRIBUTION =
-  import.meta.env.VITE_MAP_TILE_ATTRIBUTION ??
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-
-const DARK_TILE_URL =
-  import.meta.env.VITE_MAP_TILE_URL_DARK ??
-  "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const DARK_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 const DEFAULT_CENTER = [20.5937, 78.9629];
 const DEFAULT_ZOOM = 5;
@@ -78,13 +66,12 @@ export default function CityMap({
   colorMode = "status",
   onColorModeChange,
   onVote,
-  theme = "light",
+  // Omitted, the map follows the app theme. Passing it forces a basemap.
+  theme,
   label = "Live city map",
 }) {
   const { t } = useI18n();
-  const tileUrl = theme === "dark" ? DARK_TILE_URL : LIGHT_TILE_URL;
-  const tileAttribution =
-    theme === "dark" ? DARK_TILE_ATTRIBUTION : LIGHT_TILE_ATTRIBUTION;
+  const tiles = useMapTiles(theme);
 
   const legend = useMemo(() => {
     if (colorMode === "category") {
@@ -107,7 +94,7 @@ export default function CityMap({
   }, [issues, colorMode, t]);
 
   return (
-    <section className={`city-map city-map--${theme}`} aria-label={label}>
+    <section className={`city-map city-map--${tiles.theme}`} aria-label={label}>
       <div className="city-map__toolbar">
         <span className="city-map__summary">
           📍 {issues.length}{" "}
@@ -143,7 +130,7 @@ export default function CityMap({
           scrollWheelZoom
           style={{ height: "100%", width: "100%" }}
         >
-          <TileLayer url={tileUrl} attribution={tileAttribution} />
+          <TileLayer url={tiles.url} attribution={tiles.attribution} />
           <FitToIssues issues={issues} />
           {issues.map((issue) => (
             <Marker

@@ -8,6 +8,7 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
 import { formatCoordinates, reverseGeocode } from "../services/geocoding";
+import { useMapTiles } from "../../shared/mapTiles";
 
 const defaultIcon = L.icon({
   iconUrl: markerIcon,
@@ -18,13 +19,6 @@ const defaultIcon = L.icon({
   popupAnchor: [1, -34],
   shadowSize: [41, 41],
 });
-
-const TILE_URL =
-  import.meta.env.VITE_MAP_TILE_URL ??
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION =
-  import.meta.env.VITE_MAP_TILE_ATTRIBUTION ??
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 const DEFAULT_CENTER = [23.2599, 77.4126];
 
@@ -46,6 +40,7 @@ function Recenter({ position }) {
 }
 
 export default function LocationPicker({ value, onChange, error }) {
+  const tiles = useMapTiles();
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [addressLoading, setAddressLoading] = useState(false);
@@ -127,7 +122,7 @@ export default function LocationPicker({ value, onChange, error }) {
           scrollWheelZoom
           style={{ height: "100%", width: "100%" }}
         >
-          <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+          <TileLayer url={tiles.url} attribution={tiles.attribution} />
           <ClickHandler onPick={pick} />
           {position && (
             <>

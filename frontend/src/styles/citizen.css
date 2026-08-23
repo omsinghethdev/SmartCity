@@ -1852,13 +1852,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Leaflet's raster tiles are light-only. Re-hue them in dark mode so the
-   map does not glare out of the page. Applied to the tile layer alone —
-   filtering the container would invert our own markers and popups too. */
-.leaflet-tile-pane {
-  filter: var(--map-tile-filter);
-}
-
 .leaflet-container {
   font: inherit;
   background: var(--color-surface-muted);

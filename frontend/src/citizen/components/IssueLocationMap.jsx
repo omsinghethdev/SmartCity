@@ -6,6 +6,8 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
+import { useMapTiles } from "../../shared/mapTiles";
+
 const defaultIcon = L.icon({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
@@ -15,14 +17,9 @@ const defaultIcon = L.icon({
   shadowSize: [41, 41],
 });
 
-const TILE_URL =
-  import.meta.env.VITE_MAP_TILE_URL ??
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION =
-  import.meta.env.VITE_MAP_TILE_ATTRIBUTION ??
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-
 export default function IssueLocationMap({ latitude, longitude, label }) {
+  const tiles = useMapTiles();
+
   if (latitude == null || longitude == null) {
     return <p className="muted">No location was recorded for this report.</p>;
   }
@@ -38,7 +35,7 @@ export default function IssueLocationMap({ latitude, longitude, label }) {
         dragging={false}
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+        <TileLayer url={tiles.url} attribution={tiles.attribution} />
         <Marker position={position} icon={defaultIcon} />
       </MapContainer>
     </div>
