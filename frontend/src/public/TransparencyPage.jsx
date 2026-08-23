@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ErrorState, LoadingState } from "../shared/components/States";
+import ThemeToggle from "../shared/components/ThemeToggle";
 import "../styles/tokens.css";
 import "../styles/citizen.css";
 import "../styles/transparency.css";
@@ -52,6 +53,7 @@ export default function TransparencyPage() {
             </span>
           </span>
           <nav className="transparency-nav">
+            <ThemeToggle />
             <Link to="/login" className="button button--ghost">
               Sign in
             </Link>
