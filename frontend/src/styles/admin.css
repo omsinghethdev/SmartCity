@@ -1,57 +1,41 @@
 /* ============================================================
-   Admin dark theme — "command center"
-   Scoped token override: everything inside .admin-dark re-reads
-   the shared components (cards, chips, badges…) in dark. The
-   citizen portal keeps the light tokens untouched.
+   Admin console
+   ------------------------------------------------------------
+   Same tokens as the citizen portal — a different shape. An
+   operator moves between a few dense views all day, so the view
+   switcher is a persistent sidebar rather than a top nav, and
+   the content column runs wider than --content-width.
+
+   There is no separate admin palette any more: this file used to
+   pin its own dark token set on .admin-dark, which meant the
+   console ignored the visitor's theme. Dark now comes from
+   :root[data-theme="dark"] in tokens.css, and the glass/aurora
+   flourishes below are gated on it.
    ============================================================ */
 
-.admin-dark {
-  color-scheme: dark;
-
-  --color-bg: #060913;
-  --color-surface: rgba(20, 26, 51, 0.66);
-  --color-surface-muted: rgba(30, 38, 74, 0.55);
-  --color-border: rgba(151, 168, 255, 0.14);
-  --color-border-strong: rgba(151, 168, 255, 0.32);
-
-  --color-text: #e7ecff;
-  --color-text-muted: #9fa8d6;
-  --color-text-subtle: #7480b0;
-
-  --color-primary: #5b7bff;
-  --color-primary-hover: #7c9aff;
-  --color-primary-soft: rgba(124, 154, 255, 0.16);
-  --color-primary-text: #b9c6ff;
-
-  --color-danger: #ff7b72;
-  --color-danger-soft: rgba(255, 123, 114, 0.14);
-  --color-success: #34d399;
-  --color-success-soft: rgba(52, 211, 153, 0.14);
-  --color-warning: #fbbf24;
-  --color-warning-soft: rgba(251, 191, 36, 0.14);
-  --color-info: #4cc9f0;
-  --color-info-soft: rgba(76, 201, 240, 0.14);
-  --color-neutral: #9aa5cb;
-  --color-neutral-soft: rgba(154, 165, 203, 0.14);
-
-  --shadow-sm: 0 1px 2px rgba(2, 4, 12, 0.5);
-  --shadow-md: 0 8px 24px rgba(2, 4, 12, 0.55);
-  --shadow-lg: 0 16px 48px rgba(2, 4, 12, 0.65);
-
-  --glow-primary: 0 0 24px rgba(91, 123, 255, 0.25);
-
-  scrollbar-color: rgba(124, 154, 255, 0.35) rgba(10, 14, 32, 0.6);
+.admin-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
-/* Aurora backdrop — fixed, behind everything */
+/* Aurora backdrop — dark only. On a light canvas it just muddies the
+   surfaces it sits behind. */
 .admin-aurora {
+  display: none;
+}
+
+:root[data-theme="dark"] .admin-aurora {
+  display: block;
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(42% 38% at 12% 8%, rgba(79, 70, 229, 0.28), transparent 70%),
-    radial-gradient(36% 34% at 88% 12%, rgba(6, 182, 212, 0.2), transparent 70%),
+    radial-gradient(42% 38% at 12% 8%, rgba(79, 70, 229, 0.3), transparent 70%),
+    radial-gradient(36% 34% at 88% 12%, rgba(6, 182, 212, 0.18), transparent 70%),
     radial-gradient(46% 42% at 78% 92%, rgba(217, 70, 239, 0.14), transparent 70%),
     radial-gradient(30% 30% at 25% 85%, rgba(59, 130, 246, 0.16), transparent 70%);
   filter: saturate(120%);
@@ -67,194 +51,302 @@
   }
 }
 
-/* The page canvas behind the app must go dark too, or it peeks through
-   on overscroll. Keeps the citizen portal untouched. */
-:root:has(.admin-dark) {
-  color-scheme: dark;
-  background: #060913;
+/* ============================================================
+   Sidebar
+   ============================================================ */
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
 }
 
-.admin-dark .citizen-main {
+.admin-sidebar__head {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.admin-sidebar .brand {
+  margin-right: 0;
+  min-width: 0;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.admin-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.admin-nav__item:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.admin-nav__item--active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.admin-nav__icon {
+  font-size: 1.05rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.admin-nav__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-sidebar__foot {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.admin-user__avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: #fff;
+  font-size: var(--font-sm);
+  font-weight: 700;
+}
+
+.admin-user__email {
+  font-size: var(--font-xs);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Body: topbar + content
+   ============================================================ */
+
+.admin-body {
   position: relative;
   z-index: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Glass header — stays sticky (citizen.css), only restyled here */
-.admin-dark .citizen-header {
-  background: rgba(8, 12, 28, 0.72);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  min-height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
 
-.admin-dark .brand__text {
-  background: linear-gradient(100deg, #e7ecff, #9db4ff 55%, #6ee7f5);
+@supports (backdrop-filter: blur(1px)) {
+  .admin-topbar {
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  }
+}
+
+.admin-topbar__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: auto;
+  min-width: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.admin-topbar__icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.admin-menu-toggle {
+  display: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.admin-account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Wider than the citizen --content-width: the work queue and the
+   analytics tables want the room. */
+.admin-page {
+  max-width: 1440px;
+  padding: var(--space-6) var(--space-6) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.admin-scrim {
+  display: none;
+}
+
+/* ============================================================
+   Dark-only surface treatment — glass cards, gradient headline
+   ============================================================ */
+
+:root[data-theme="dark"] .admin-sidebar,
+:root[data-theme="dark"] .admin-topbar {
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+:root[data-theme="dark"] .admin-shell .brand__text {
+  background: linear-gradient(100deg, #eceaf9, #b3a8ff 55%, #6ee7f5);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.admin-dark .brand__sub {
+:root[data-theme="dark"] .admin-shell .brand__sub {
   background: none;
   -webkit-background-clip: initial;
   background-clip: initial;
   color: var(--color-text-muted);
 }
 
-/* Headline with a neon gradient sweep */
-.admin-dark .page-heading h1 {
-  font-size: 1.9rem;
-  background: linear-gradient(95deg, #ffffff 10%, #a5b8ff 55%, #67e8f9 95%);
+:root[data-theme="dark"] .admin-page .page-heading h1 {
+  background: linear-gradient(95deg, #ffffff 10%, #b3a8ff 55%, #67e8f9 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   width: fit-content;
 }
 
-/* Glass cards everywhere */
-.admin-dark .card,
-.admin-dark .stat-card,
-.admin-dark .state {
+:root[data-theme="dark"] .admin-page .card,
+:root[data-theme="dark"] .admin-page .stat-card,
+:root[data-theme="dark"] .admin-page .state,
+:root[data-theme="dark"] .admin-page .issue-card__link {
   background:
     linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 45%),
     var(--color-surface);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid var(--color-border);
 }
 
-.admin-dark .stat-card {
-  border-left-width: 4px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.admin-dark .stat-card:hover {
-  transform: translateY(-2px);
+:root[data-theme="dark"] .admin-page .stat-card:hover,
+:root[data-theme="dark"] .admin-page .issue-card__link:hover {
   box-shadow: var(--shadow-md), var(--glow-primary);
   border-color: var(--color-border-strong);
 }
 
-.admin-dark .stat-card__value {
-  background: linear-gradient(120deg, #ffffff, #b6c6ff);
+:root[data-theme="dark"] .admin-page .stat-card__value {
+  background: linear-gradient(120deg, #ffffff, #c3bdff);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.admin-dark .issue-card__link {
-  background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 50%),
-    var(--color-surface);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+:root[data-theme="dark"] .admin-page .issue-card__icon {
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
-.admin-dark .issue-card__link:hover {
-  border-color: rgba(124, 154, 255, 0.45);
-  box-shadow: var(--shadow-md), var(--glow-primary);
-  transform: translateY(-1px);
-}
-
-.admin-dark .issue-card__icon {
-  background: rgba(124, 154, 255, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(151, 168, 255, 0.16);
-}
-
-.admin-dark .chip {
-  background: rgba(16, 22, 46, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.admin-dark .chip:hover {
-  border-color: var(--color-primary-hover);
-}
-
-.admin-dark .chip--active {
-  background: linear-gradient(120deg, #4f6bff, #06b6d4);
-  border-color: transparent;
-  color: #ffffff;
+:root[data-theme="dark"] .admin-page .chip--active {
   box-shadow: var(--glow-primary);
 }
 
-.admin-dark .spinner {
-  border-color: rgba(127, 143, 205, 0.25);
-  border-top-color: var(--color-primary);
-}
-
-/* ============================================================
-   View switcher tabs
-   ============================================================ */
-
-.admin-tabs {
-  display: inline-flex;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: rgba(12, 17, 38, 0.72);
-  border: 1px solid var(--color-border);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  width: fit-content;
-  max-width: 100%;
-  flex-wrap: wrap;
-}
-
-.admin-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0.55rem 1.1rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-sm);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.2s ease;
-}
-
-.admin-tab:hover {
-  color: var(--color-text);
-  background: rgba(124, 154, 255, 0.1);
-}
-
-.admin-tab--active {
-  background: linear-gradient(120deg, #4f6bff, #0ea5c4);
-  color: #ffffff;
+:root[data-theme="dark"] .notif-bell:hover {
+  border-color: var(--color-border-strong);
   box-shadow: var(--glow-primary);
 }
 
-/* ============================================================
-   Notifications / queue (pre-existing pieces, dark-tuned)
-   ============================================================ */
-
-.admin-account {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-left: auto;
+:root[data-theme="dark"] .city-map__frame {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md), 0 0 32px rgba(79, 70, 229, 0.18);
 }
+
+/* ============================================================
+   Notifications
+   ============================================================ */
 
 .notif-bell {
   position: relative;
-  background: none;
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   padding: 0.4rem 0.6rem;
   font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
   color: var(--color-text);
-  transition: border-color 0.15s ease, box-shadow 0.2s ease;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.admin-dark .notif-bell:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--glow-primary);
+.notif-bell:hover {
+  border-color: var(--color-primary);
 }
 
 .notif-bell__count {
@@ -271,11 +363,6 @@
   display: grid;
   place-items: center;
   padding: 0 0.25rem;
-}
-
-.admin-dark .notif-bell__count {
-  background: #ff4d6d;
-  box-shadow: 0 0 10px rgba(255, 77, 109, 0.65);
 }
 
 .notif-panel {
@@ -301,6 +388,12 @@
   flex-direction: column;
   gap: var(--space-1);
   color: inherit;
+  font: inherit;
+  transition: border-color var(--transition-fast);
+}
+
+.notif-item:hover {
+  border-color: var(--color-primary);
 }
 
 .notif-item--unread {
@@ -318,16 +411,24 @@
   color: var(--color-text-muted);
 }
 
+/* ============================================================
+   Work queue
+   ============================================================ */
+
 .status-select {
   font: inherit;
   font-size: var(--font-xs);
   font-weight: 600;
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.5rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   cursor: pointer;
+}
+
+.status-select:hover {
+  border-color: var(--color-primary);
 }
 
 .dept-badge {
@@ -340,8 +441,13 @@
   white-space: nowrap;
 }
 
+/* Queue rows are not links — the controls inside them are. */
 .admin-case {
   cursor: default;
+}
+
+.admin-case:hover {
+  transform: none;
 }
 
 .priority-badge {
@@ -352,7 +458,7 @@
   min-width: 3.6rem;
   padding: var(--space-2);
   border-radius: var(--radius-sm);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 1.05rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -370,13 +476,13 @@
 .priority-badge--high {
   background: var(--color-danger-soft);
   color: var(--color-danger);
-  box-shadow: inset 0 0 0 1px rgba(255, 123, 114, 0.35), 0 0 14px rgba(255, 123, 114, 0.18);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 .priority-badge--medium {
   background: var(--color-warning-soft);
   color: var(--color-warning);
-  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.3);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 .priority-badge--low {
@@ -442,7 +548,7 @@
 }
 
 .chart-card__title {
-  font-size: 1rem;
+  font-size: var(--font-md);
   margin-bottom: var(--space-4);
   display: flex;
   align-items: baseline;
@@ -476,7 +582,7 @@
 }
 
 .donut__track {
-  stroke: rgba(127, 143, 205, 0.14);
+  stroke: var(--color-neutral-soft);
 }
 
 .donut__value {
@@ -559,7 +665,7 @@
 .barlist__track {
   height: 10px;
   border-radius: 0 4px 4px 0;
-  background: rgba(127, 143, 205, 0.12);
+  background: var(--color-neutral-soft);
   overflow: hidden;
 }
 
@@ -568,7 +674,7 @@
   height: 100%;
   min-width: 2px;
   border-radius: 0 4px 4px 0;
-  transition: width 0.4s ease;
+  transition: width 0.4s var(--ease-out);
 }
 
 .barlist__value {
@@ -623,7 +729,7 @@
   min-width: 90px;
   height: 10px;
   border-radius: 0 4px 4px 0;
-  background: rgba(127, 143, 205, 0.12);
+  background: var(--color-neutral-soft);
   overflow: hidden;
 }
 
@@ -632,7 +738,7 @@
   height: 100%;
   min-width: 2px;
   border-radius: 0 4px 4px 0;
-  background: linear-gradient(90deg, #4f6bff, #06b6d4);
+  background: var(--gradient-brand);
 }
 
 /* Hotspots */
@@ -654,6 +760,8 @@
   background: var(--color-surface-muted);
 }
 
+/* Top three get the hot ramp, the rest the brand ramp — rank is carried
+   by the number itself, so this is reinforcement, not the only signal. */
 .hotspot__rank {
   display: grid;
   place-items: center;
@@ -664,13 +772,15 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #fff;
+  background: var(--gradient-accent);
+}
+
+.hotspot:nth-child(-n + 3) .hotspot__rank {
   background: linear-gradient(135deg, #f43f5e, #f97316);
-  box-shadow: 0 0 14px rgba(244, 63, 94, 0.35);
 }
 
 .hotspot:nth-child(n + 4) .hotspot__rank {
-  background: linear-gradient(135deg, #4f6bff, #06b6d4);
-  box-shadow: none;
+  background: var(--gradient-brand);
 }
 
 .hotspot__body {
@@ -712,70 +822,73 @@
 }
 
 /* ============================================================
-   Map — dark flavour
+   Responsive
    ============================================================ */
 
-.admin-dark .city-map__frame {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md), 0 0 32px rgba(79, 70, 229, 0.18);
+@media (max-width: 1180px) {
+  .admin-page {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    gap: var(--space-5);
+  }
+
+  .admin-topbar {
+    padding: var(--space-3) var(--space-5);
+  }
 }
 
-.city-map--dark .map-pin {
-  background: rgba(9, 13, 31, 0.92);
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.55),
-    0 0 12px color-mix(in srgb, var(--pin-color, #3987e5) 55%, transparent);
-}
+@media (max-width: 960px) {
+  /* Sidebar goes off-canvas. Single column so the content is not stuck
+     behind a phantom track. */
+  .admin-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.admin-dark .leaflet-container {
-  background: #0b0f22;
-  font: inherit;
-}
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    width: min(var(--sidebar-width), 82vw);
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--transition-base);
+  }
 
-.admin-dark .leaflet-popup-content-wrapper,
-.admin-dark .leaflet-popup-tip {
-  background: rgba(16, 22, 46, 0.95);
-  color: var(--color-text);
-  box-shadow: var(--shadow-md);
-}
+  .admin-sidebar--open {
+    transform: translateX(0);
+  }
 
-.admin-dark .leaflet-popup-content-wrapper {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
+  .admin-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(10, 9, 24, 0.55);
+  }
 
-.admin-dark .map-popup__address,
-.admin-dark .map-popup__meta {
-  color: var(--color-text-muted);
-}
+  .admin-menu-toggle {
+    display: block;
+  }
 
-.admin-dark .leaflet-bar a {
-  background: rgba(16, 22, 46, 0.95);
-  color: var(--color-text);
-  border-color: var(--color-border);
-}
-
-.admin-dark .leaflet-bar a:hover {
-  background: rgba(30, 38, 74, 0.95);
-}
-
-.admin-dark .leaflet-control-attribution {
-  background: rgba(8, 12, 28, 0.75);
-  color: var(--color-text-subtle);
-}
-
-.admin-dark .leaflet-control-attribution a {
-  color: var(--color-text-muted);
+  .analytics__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
-  .admin-tabs {
-    width: 100%;
+  .admin-page {
+    padding: var(--space-5) var(--space-4) var(--space-6);
   }
 
-  .admin-tab {
-    flex: 1;
-    justify-content: center;
+  .admin-topbar {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+  }
+
+  /* The view name is already announced by the active sidebar item and the
+     section headings; the row is tight enough without it. */
+  .admin-topbar__title {
+    font-size: var(--font-sm);
   }
 
   .donut {
@@ -783,6 +896,24 @@
   }
 
   .barlist__row {
-    grid-template-columns: minmax(110px, 150px) 1fr 2.2rem;
+    grid-template-columns: minmax(96px, 130px) 1fr 2.2rem;
+  }
+
+  /* The priority score is the first thing an operator scans, so it keeps
+     its own row rather than being squeezed beside the icon. */
+  .admin-case .priority-badge {
+    flex-direction: row;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .dept-table {
+    font-size: var(--font-xs);
+  }
+
+  .dept-table th,
+  .dept-table td {
+    padding: var(--space-2);
   }
 }
