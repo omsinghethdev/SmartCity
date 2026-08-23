@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { LANGUAGES, useI18n } from "../../shared/i18n";
+import ThemeToggle from "../../shared/components/ThemeToggle";
 import "../../styles/tokens.css";
 import "../../styles/citizen.css";
 
@@ -79,6 +80,7 @@ export default function CitizenLayout() {
             ))}
 
             <div className="citizen-nav__account">
+              <ThemeToggle />
               <button
                 type="button"
                 className="lang-toggle"

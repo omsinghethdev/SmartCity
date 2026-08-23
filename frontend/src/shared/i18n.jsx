@@ -33,6 +33,8 @@ const HINDI = {
   "common.loading": "लोड हो रहा है…",
   "common.tryagain": "फिर से कोशिश करें",
   "common.reportIssue": "+ समस्या रिपोर्ट करें",
+  "theme.toDark": "डार्क थीम पर जाएँ",
+  "theme.toLight": "लाइट थीम पर जाएँ",
 
   // Statuses
   "status.SUBMITTED.label": "दर्ज हुई",

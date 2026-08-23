@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { LanguageProvider } from "./shared/i18n";
+import { ThemeProvider } from "./shared/ThemeContext";
 import TransparencyPage from "./public/TransparencyPage";
 import Login from "./auth/Login";
 import Signup from "./auth/Signup";
@@ -34,6 +35,7 @@ function HomeRedirect() {
 export default function App() {
   return (
     <AuthProvider>
+      <ThemeProvider>
       <LanguageProvider>
       <BrowserRouter>
         <Routes>
@@ -74,6 +76,7 @@ export default function App() {
         </Routes>
       </BrowserRouter>
       </LanguageProvider>
+      </ThemeProvider>
     </AuthProvider>
   );
 }

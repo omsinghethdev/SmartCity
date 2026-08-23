@@ -1491,6 +1491,34 @@
   color: var(--color-text);
 }
 
+/* Square icon-only control (theme switch). Sized to stay on the same
+   optical baseline as .lang-toggle beside it. */
+.icon-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  line-height: 1;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.icon-toggle:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.icon-toggle:active {
+  transform: scale(0.94);
+}
+
 .resolution-actions {
   margin-top: var(--space-5);
   padding-top: var(--space-4);
