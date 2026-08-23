@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
-import "./auth.css";
+import AuthShell from "./AuthShell";
 
 export default function Signup() {
   const { signup, isAuthenticated, role } = useAuth();
@@ -30,39 +30,51 @@ export default function Signup() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <h1>Sign up</h1>
-        <p>Create a citizen account</p>
-        <form onSubmit={handleSubmit}>
-          <label>
-            Email
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
-              required
-            />
-          </label>
-          {error && <p className="auth-error">{error}</p>}
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Creating account..." : "Create account"}
-          </button>
-        </form>
+    <AuthShell>
+      <h1>Sign up</h1>
+      <p>Create a citizen account</p>
+      <form onSubmit={handleSubmit}>
+        <div className="auth-field">
+          <label htmlFor="signup-email">Email</label>
+          <input
+            id="signup-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="auth-field">
+          <label htmlFor="signup-password">Password</label>
+          <input
+            id="signup-password"
+            type="password"
+            autoComplete="new-password"
+            aria-describedby="signup-password-hint"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            required
+          />
+          <span className="auth-hint" id="signup-password-hint">
+            At least 8 characters.
+          </span>
+        </div>
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Creating account..." : "Create account"}
+        </button>
+      </form>
+      <div className="auth-footer">
         <p className="auth-link">
           Already have an account? <Link to="/login">Login</Link>
         </p>
       </div>
-    </div>
+    </AuthShell>
   );
 }

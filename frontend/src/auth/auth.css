@@ -1,80 +1,327 @@
+/* ============================================================
+   Login / signup — the first screen anyone sees, so it carries
+   the brand rather than being a bare form. Two columns on wide
+   viewports, form-only below 900px.
+   ============================================================ */
+
 .auth-page {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
+  min-height: 100dvh; /* dvh keeps the card centred when mobile chrome hides */
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
+
+/* Ambient wash so the page is not a flat slab behind the card. */
+.auth-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 44% at 12% 8%, var(--color-primary-soft), transparent 72%),
+    radial-gradient(40% 40% at 92% 96%, var(--color-accent-soft), transparent 72%);
+}
+
+.auth-page__toolbar {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 1;
+}
+
+.auth-layout {
+  width: 100%;
+  max-width: 62rem;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 26rem);
+  gap: var(--space-7);
+  align-items: center;
+}
+
+/* --- Brand / value panel ---------------------------------- */
+
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  color: inherit;
+  font-weight: 800;
+  font-size: var(--font-xl);
+  letter-spacing: -0.02em;
+  width: fit-content;
+}
+
+.auth-brand__mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+  border-radius: var(--radius-md);
+  background: var(--gradient-brand);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.auth-brand__sub {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+.auth-aside__lead {
+  font-size: var(--font-lg);
+  color: var(--color-text-muted);
+  max-width: 40ch;
+}
+
+.auth-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--font-sm);
+}
+
+.auth-highlight__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-highlight strong {
+  display: block;
+}
+
+.auth-highlight__body {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+/* --- Form card -------------------------------------------- */
 
 .auth-card {
   width: 100%;
-  max-width: 400px;
-  background: white;
-  border-radius: 12px;
-  padding: 2rem;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-lg);
 }
 
 .auth-card h1 {
-  font-size: 1.5rem;
-  margin-bottom: 0.25rem;
+  font-size: var(--font-2xl);
+  margin-bottom: var(--space-1);
 }
 
-.auth-card p {
-  color: #666;
-  margin-bottom: 1.5rem;
+.auth-card > p:first-of-type {
+  color: var(--color-text-muted);
+  font-size: var(--font-sm);
+  margin-bottom: var(--space-5);
 }
 
 .auth-card form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
-.auth-card label {
+.auth-field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  gap: var(--space-2);
+}
+
+.auth-field label {
+  font-size: var(--font-sm);
+  font-weight: 600;
 }
 
 .auth-card input {
-  padding: 0.65rem 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 1rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  /* 16px minimum: iOS Safari zooms the page on focus below this. */
+  font-size: var(--font-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.auth-card button {
-  margin-top: 0.5rem;
-  padding: 0.75rem;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: white;
-  font-size: 1rem;
-  font-weight: 500;
+.auth-card input:hover {
+  border-color: var(--color-primary);
+}
+
+.auth-card input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+.auth-hint {
+  font-size: var(--font-xs);
+  color: var(--color-text-muted);
+}
+
+.auth-card button[type="submit"] {
+  margin-top: var(--space-2);
+  padding: 0.8rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font: inherit;
+  font-size: var(--font-md);
+  font-weight: 600;
   cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-.auth-card button:disabled {
+.auth-card button[type="submit"]:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-card button[type="submit"]:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.auth-card button[type="submit"]:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .auth-error {
-  color: #dc2626;
-  font-size: 0.875rem;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+
+.auth-error::before {
+  content: "⚠";
+  flex-shrink: 0;
+}
+
+.auth-footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .auth-link {
-  margin-top: 1rem;
   text-align: center;
-  font-size: 0.875rem;
+  font-size: var(--font-sm);
+  color: var(--color-text-muted);
 }
 
 .auth-link a {
-  color: #2563eb;
+  color: var(--color-primary);
+  font-weight: 600;
   text-decoration: none;
+}
+
+.auth-link a:hover {
+  text-decoration: underline;
+}
+
+/* --- Responsive ------------------------------------------- */
+
+@media (max-width: 900px) {
+  .auth-layout {
+    /* One column, card first — on a phone the form is the whole point;
+       the pitch belongs underneath it. */
+    grid-template-columns: minmax(0, 26rem);
+    justify-content: center;
+    gap: var(--space-6);
+  }
+
+  .auth-card {
+    order: -1;
+  }
+
+  .auth-aside {
+    align-items: center;
+    text-align: center;
+  }
+
+  .auth-aside__lead {
+    text-align: center;
+  }
+
+  .auth-highlight {
+    text-align: left;
+  }
+}
+
+@media (max-width: 520px) {
+  .auth-page {
+    padding: var(--space-4);
+    /* Leave room for the floating theme toggle. */
+    padding-top: calc(var(--space-7) + var(--space-2));
+    place-items: start center;
+  }
+
+  .auth-card {
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+  }
+
+  .auth-card h1 {
+    font-size: var(--font-xl);
+  }
+
+  /* The value props are a nice-to-have; on a small phone they push the
+     form off-screen for no gain. */
+  .auth-highlights {
+    display: none;
+  }
 }
