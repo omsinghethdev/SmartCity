@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import CategorySelector from "../components/CategorySelector";
 import ImageUploader from "../components/ImageUploader";
 import LocationPicker from "../components/LocationPicker";
@@ -24,7 +24,6 @@ const STEPS = [
 const EMPTY_LOCATION = { latitude: null, longitude: null, address: null };
 
 export default function ReportIssue() {
-  const navigate = useNavigate();
   const { t } = useI18n();
   const headingRef = useRef(null);
 

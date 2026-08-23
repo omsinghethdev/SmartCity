@@ -35,6 +35,8 @@
 }
 
 .citizen-header {
+  /* Translucent so content scrolling under it stays hinted at. The solid
+     colour is the fallback for browsers without backdrop-filter. */
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   position: sticky;
@@ -42,9 +44,18 @@
   z-index: 20;
 }
 
+@supports (backdrop-filter: blur(1px)) {
+  .citizen-header {
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  }
+}
+
 .citizen-header__inner {
   max-width: var(--content-width);
   margin: 0 auto;
+  min-height: var(--header-height);
   padding: var(--space-3) var(--space-5);
   display: flex;
   align-items: center;
@@ -63,28 +74,40 @@
 }
 
 .brand__mark {
-  font-size: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+  border-radius: var(--radius-md);
+  background: var(--gradient-brand);
+  box-shadow: var(--shadow-sm);
 }
 
 .brand__text {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 .brand__sub {
   font-size: var(--font-xs);
   font-weight: 500;
   color: var(--color-text-muted);
+  letter-spacing: 0;
 }
 
 .nav-toggle {
   display: none;
-  background: none;
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   font-size: 1.1rem;
+  line-height: 1;
   cursor: pointer;
   color: var(--color-text);
 }
@@ -92,10 +115,11 @@
 .citizen-nav {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .citizen-nav__link {
+  position: relative;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   text-decoration: none;
@@ -103,6 +127,7 @@
   font-size: var(--font-sm);
   font-weight: 600;
   white-space: nowrap;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .citizen-nav__link:hover {
@@ -113,6 +138,19 @@
 .citizen-nav__link--active {
   background: var(--color-primary-soft);
   color: var(--color-primary-text);
+}
+
+/* Underline the active tab as well as tinting it — colour alone is not a
+   sufficient indicator (WCAG 1.4.1). */
+.citizen-nav__link--active::after {
+  content: "";
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 2px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
 }
 
 .citizen-nav__account {
@@ -160,8 +198,13 @@
 }
 
 .page-heading h1 {
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
+  font-size: var(--font-2xl);
+  letter-spacing: -0.025em;
+}
+
+.page-heading .muted {
+  margin-top: var(--space-2);
+  max-width: 68ch;
 }
 
 .page-heading--row {
@@ -236,7 +279,7 @@
 }
 
 .card__title {
-  font-size: 1rem;
+  font-size: var(--font-md);
   margin-bottom: var(--space-4);
 }
 
@@ -248,26 +291,51 @@
   padding: 0.65rem 1.1rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
+  font: inherit;
   font-size: var(--font-sm);
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   line-height: 1.2;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button--lg {
   padding: 0.85rem 1.4rem;
-  font-size: 1rem;
+  font-size: var(--font-md);
+}
+
+.button--block {
+  width: 100%;
 }
 
 .button--primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-contrast);
+  box-shadow: var(--shadow-sm);
 }
 
 .button--primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+/* Amber is reserved for the single most important action on a screen —
+   "report an issue". Using it anywhere else spends the emphasis. */
+.button--accent {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  box-shadow: var(--shadow-sm);
+}
+
+.button--accent:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .button--secondary {
@@ -278,6 +346,7 @@
 
 .button--secondary:hover:not(:disabled) {
   background: var(--color-surface-muted);
+  border-color: var(--color-primary);
 }
 
 .button--ghost {
@@ -293,17 +362,28 @@
 
 .button--danger {
   color: var(--color-danger);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.button--danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
 }
 
 .button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .hero {
-  background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--gradient-brand);
   color: #fff;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: var(--space-6);
   display: flex;
   justify-content: space-between;
@@ -313,31 +393,45 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Soft highlight so the flat gradient reads as a lit surface rather than
+   a colour swatch. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 90% at 88% 8%, rgba(255, 255, 255, 0.22), transparent 70%),
+    radial-gradient(45% 70% at 8% 100%, rgba(251, 191, 36, 0.22), transparent 70%);
+  pointer-events: none;
+}
+
 .hero__eyebrow {
   font-size: var(--font-sm);
+  font-weight: 500;
   opacity: 0.85;
 }
 
 .hero__title {
-  font-size: 2rem;
-  letter-spacing: -0.02em;
+  font-size: var(--font-3xl);
+  letter-spacing: -0.03em;
   text-transform: capitalize;
 }
 
 .hero__subtitle {
   margin-top: var(--space-3);
   max-width: 52ch;
-  opacity: 0.9;
+  opacity: 0.92;
   font-size: var(--font-sm);
 }
 
-.hero .button--primary {
-  background: #fff;
-  color: var(--color-primary-text);
+.hero__body {
+  min-width: 0;
 }
 
-.hero .button--primary:hover {
-  background: #eff6ff;
+.hero .button--accent {
+  /* Lift the CTA off a saturated backdrop. */
+  box-shadow: 0 6px 20px rgba(20, 12, 0, 0.28);
 }
 
 .stat-grid {
@@ -357,6 +451,12 @@
   flex-direction: column;
   gap: var(--space-1);
   box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .stat-card--info {
@@ -368,16 +468,22 @@
 .stat-card--success {
   border-left-color: var(--color-success);
 }
+.stat-card--accent {
+  border-left-color: var(--color-accent);
+}
 
 .stat-card__value {
-  font-size: 1.9rem;
+  font-size: var(--font-2xl);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  /* Digits must not jitter in width as counts update. */
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-card__label {
   font-size: var(--font-sm);
   color: var(--color-text-muted);
+  text-wrap: balance;
 }
 
 .info-panel {
@@ -418,12 +524,14 @@
   text-decoration: none;
   color: inherit;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .issue-card__link:hover {
   border-color: var(--color-primary);
   box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .issue-card__icon {
@@ -570,6 +678,7 @@
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-subtle);
+  pointer-events: none;
 }
 
 .input {
@@ -577,9 +686,29 @@
   padding: 0.7rem 0.9rem 0.7rem 2.4rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  font-size: 1rem;
+  font: inherit;
+  /* 16px minimum: iOS Safari zooms the page on focus for anything smaller. */
+  font-size: var(--font-md);
   background: var(--color-surface);
   color: var(--color-text);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.input:hover,
+.textarea:hover {
+  border-color: var(--color-primary);
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
 }
 
 .filter-chips {
@@ -594,9 +723,13 @@
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text-muted);
+  font: inherit;
   font-size: var(--font-sm);
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .chip:hover {
@@ -607,7 +740,12 @@
 .chip--active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-contrast);
+}
+
+.chip--active:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-primary-contrast);
 }
 
 .pagination {
@@ -838,10 +976,13 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   font: inherit;
-  font-size: 1rem;
+  /* 16px minimum: iOS Safari zooms the page on focus for anything smaller. */
+  font-size: var(--font-md);
+  line-height: 1.55;
   resize: vertical;
   background: var(--color-surface);
   color: var(--color-text);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .textarea--error {
@@ -1711,9 +1852,65 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 640px) {
+/* Leaflet's raster tiles are light-only. Re-hue them in dark mode so the
+   map does not glare out of the page. Applied to the tile layer alone —
+   filtering the container would invert our own markers and popups too. */
+.leaflet-tile-pane {
+  filter: var(--map-tile-filter);
+}
+
+.leaflet-container {
+  font: inherit;
+  background: var(--color-surface-muted);
+}
+
+/* Leaflet's own chrome is hardcoded white; drive it from the tokens so it
+   follows the theme in both portals. */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+
+.leaflet-popup-content-wrapper {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.leaflet-bar a:hover {
+  background: var(--color-surface-muted);
+}
+
+.leaflet-control-attribution {
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-text-muted);
+}
+
+/* ============================================================
+   Responsive — narrowest-last so later rules win.
+   Breakpoints: 1024 (small laptop) · 860 (nav collapses)
+                640 (phone landscape) · 420 (small phone)
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .page {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+  }
+
   .city-map__frame {
-    height: 380px;
+    height: 440px;
   }
 }
 
@@ -1735,16 +1932,34 @@
     display: flex;
   }
 
+  /* In the drawer the links are stacked rows, so the active underline
+     from the desktop tab bar would read as a stray rule. */
+  .citizen-nav__link {
+    padding: var(--space-3);
+    font-size: var(--font-md);
+  }
+
+  .citizen-nav__link--active::after {
+    display: none;
+  }
+
   .citizen-nav__account {
+    flex-wrap: wrap;
     margin: var(--space-2) 0 0;
     padding: var(--space-3) 0 0;
     border-left: none;
     border-top: 1px solid var(--color-border);
-    justify-content: space-between;
   }
 
   .citizen-nav__email {
+    /* Push the log-out button to the far edge without pinning a width. */
+    flex: 1;
     max-width: none;
+  }
+
+  .detail-grid,
+  .analytics__grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1754,12 +1969,60 @@
     gap: var(--space-5);
   }
 
+  .page-heading h1 {
+    font-size: var(--font-xl);
+  }
+
+  .page-heading--row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .hero {
     padding: var(--space-5);
+    text-align: left;
+  }
+
+  .hero__title {
+    font-size: var(--font-2xl);
   }
 
   .hero .button {
     width: 100%;
+  }
+
+  /* Two across keeps the numbers legible instead of one tall column of
+     near-empty cards. */
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-card {
+    padding: var(--space-4);
+  }
+
+  .stat-card__value {
+    font-size: var(--font-xl);
+  }
+
+  /* The five step titles cannot fit without a horizontal scrollbar; the
+     current step's title is already the <h2> directly below. */
+  .stepper {
+    gap: var(--space-1);
+    overflow-x: visible;
+  }
+
+  .stepper__item {
+    min-width: 0;
+  }
+
+  .stepper__button {
+    justify-content: center;
+    padding-top: var(--space-2);
+  }
+
+  .stepper__label {
+    display: none;
   }
 
   .review__row {
@@ -1780,6 +2043,8 @@
     width: 100%;
     justify-content: space-between;
     text-align: left;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
   }
 
   .form-card__actions .button {
@@ -1790,8 +2055,62 @@
     height: 300px;
   }
 
+  .city-map__frame {
+    height: 380px;
+  }
+
+  .city-map__toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .help-statuses > div {
     grid-template-columns: 1fr;
     gap: var(--space-1);
+  }
+
+  .success-card,
+  .state {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .success-card__details {
+    flex-direction: column;
+    gap: var(--space-4);
+    text-align: left;
+  }
+
+  .image-uploader__preview img {
+    width: 100%;
+    height: auto;
+    max-height: 240px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__title {
+    font-size: var(--font-xl);
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .review__row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stacked rows: the Edit control belongs under its value, not beside it. */
+  .review__row .link--button {
+    justify-self: start;
+  }
+
+  .success-card__actions .button,
+  .resolution-actions__buttons .button {
+    width: 100%;
   }
 }

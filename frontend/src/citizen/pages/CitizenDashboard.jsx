@@ -48,7 +48,7 @@ export default function CitizenDashboard() {
   return (
     <div className="page">
       <section className="hero">
-        <div>
+        <div className="hero__body">
           <p className="hero__eyebrow">{t(...greetingKey())}</p>
           <h1 className="hero__title">{name}</h1>
           <p className="hero__subtitle">
@@ -58,7 +58,7 @@ export default function CitizenDashboard() {
             )}
           </p>
         </div>
-        <Link to="/citizen/report" className="button button--primary button--lg">
+        <Link to="/citizen/report" className="button button--accent button--lg">
           {t("common.reportIssue", "+ Report an Issue")}
         </Link>
       </section>
@@ -117,7 +117,7 @@ export default function CitizenDashboard() {
                   "Spotted a pothole, a broken streetlight, or an overflowing bin? Report it and the city will take a look."
                 )}
                 action={
-                  <Link to="/citizen/report" className="button button--primary">
+                  <Link to="/citizen/report" className="button button--accent">
                     {t("dashboard.empty.cta", "Report your first issue")}
                   </Link>
                 }
