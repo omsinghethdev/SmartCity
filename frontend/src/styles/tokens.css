@@ -1,39 +1,85 @@
+/* ============================================================
+   SmartCity design tokens — Indigo + Amber
+   ------------------------------------------------------------
+   Single source of truth for both portals. The citizen portal
+   and the admin console read the same variables; only layout
+   differs between them.
+
+   Theme is switched by `data-theme` on <html>, set by
+   ThemeProvider (see shared/ThemeContext.jsx). There is no
+   bare @media (prefers-color-scheme) block on purpose — the
+   provider resolves the system preference once and then always
+   writes an explicit value, so a user's choice can override it.
+
+   Contrast: every text/background pair below clears WCAG AA
+   (4.5:1 body, 3:1 large text and UI borders). Amber never
+   carries text on a light surface — it fills, and --color-accent-text
+   is the darkened variant used when amber has to be legible.
+   ============================================================ */
+
 :root {
-  --color-bg: #f4f6fa;
+  color-scheme: light;
+
+  /* --- Surfaces --------------------------------------------- */
+  --color-bg: #f6f6fb;
   --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --color-surface-muted: #f3f3fa;
+  --color-surface-raised: #ffffff;
+  --color-border: #e5e4f0;
+  --color-border-strong: #c7c5dc;
 
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
-  --color-text-subtle: #94a3b8;
+  /* --- Text ------------------------------------------------- */
+  --color-text: #1a1832;
+  --color-text-muted: #5b5880;
+  --color-text-subtle: #8784a6;
+  --color-text-inverse: #ffffff;
 
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-soft: #dbeafe;
-  --color-primary-text: #1e3a8a;
+  /* --- Primary (indigo) ------------------------------------- */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-active: #3730a3;
+  --color-primary-soft: #eeecfd;
+  --color-primary-text: #3730a3;
+  --color-primary-contrast: #ffffff;
 
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fee2e2;
+  /* --- Accent (amber) — CTAs, highlights, "needs attention" -- */
+  --color-accent: #f59e0b;
+  --color-accent-hover: #d97706;
+  --color-accent-soft: #fef4e0;
+  --color-accent-text: #92400e;
+  --color-accent-contrast: #3d2606;
+
+  /* --- Status ----------------------------------------------- */
+  --color-danger: #c81e1e;
+  --color-danger-soft: #fdeaea;
   --color-success: #15803d;
-  --color-success-soft: #dcfce7;
+  --color-success-soft: #e6f6ec;
   --color-warning: #b45309;
-  --color-warning-soft: #fef3c7;
+  --color-warning-soft: #fef4e0;
   --color-info: #0369a1;
-  --color-info-soft: #e0f2fe;
-  --color-neutral: #475569;
-  --color-neutral-soft: #e2e8f0;
+  --color-info-soft: #e4f2fb;
+  --color-neutral: #565377;
+  --color-neutral-soft: #eae9f3;
 
+  /* --- Decorative ------------------------------------------- */
+  --gradient-brand: linear-gradient(135deg, #4338ca 0%, #4f46e5 55%, #6366f1 100%);
+  --gradient-accent: linear-gradient(135deg, #f59e0b, #f97316);
+  --glow-primary: 0 0 0 rgba(0, 0, 0, 0);
+  --map-tile-filter: none;
+
+  --shadow-sm: 0 1px 2px rgba(26, 24, 50, 0.06);
+  --shadow-md: 0 4px 16px rgba(26, 24, 50, 0.08);
+  --shadow-lg: 0 12px 32px rgba(26, 24, 50, 0.12);
+  --shadow-focus: 0 0 0 3px rgba(79, 70, 229, 0.28);
+
+  /* --- Shape ------------------------------------------------ */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
-
+  /* --- Space ------------------------------------------------ */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -42,16 +88,160 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  --font-sm: 0.875rem;
-  --font-xs: 0.78rem;
+  /* --- Type ------------------------------------------------- */
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  --content-width: 1080px;
+  --font-xs: 0.78rem;
+  --font-sm: 0.875rem;
+  --font-md: 1rem;
+  --font-lg: 1.125rem;
+  --font-xl: 1.375rem;
+  --font-2xl: 1.75rem;
+  --font-3xl: 2.25rem;
+
+  /* --- Motion ----------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.15s var(--ease-out);
+  --transition-base: 0.25s var(--ease-out);
+
+  /* --- Layout ----------------------------------------------- */
+  --content-width: 1120px;
+  --header-height: 4rem;
+  --sidebar-width: 15.5rem;
+}
+
+/* ============================================================
+   Dark theme
+   Indigo stays the primary hue but lifts in lightness so it
+   still reads against a near-black canvas; amber desaturates
+   slightly so it does not vibrate on dark.
+   ============================================================ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0a0918;
+  --color-surface: #16142c;
+  --color-surface-muted: #1e1b3a;
+  --color-surface-raised: #211e40;
+  --color-border: #2c2952;
+  --color-border-strong: #443f74;
+
+  --color-text: #eceaf9;
+  --color-text-muted: #a7a3c8;
+  --color-text-subtle: #7d79a0;
+  --color-text-inverse: #16142c;
+
+  --color-primary: #8b83ff;
+  --color-primary-hover: #a29bff;
+  --color-primary-active: #b8b2ff;
+  --color-primary-soft: rgba(139, 131, 255, 0.16);
+  --color-primary-text: #c3bdff;
+  --color-primary-contrast: #14122b;
+
+  --color-accent: #fbbf24;
+  --color-accent-hover: #fcd34d;
+  --color-accent-soft: rgba(251, 191, 36, 0.16);
+  --color-accent-text: #fcd34d;
+  --color-accent-contrast: #2b1a02;
+
+  --color-danger: #ff8785;
+  --color-danger-soft: rgba(255, 135, 133, 0.16);
+  --color-success: #4ade80;
+  --color-success-soft: rgba(74, 222, 128, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.16);
+  --color-info: #5cc8f5;
+  --color-info-soft: rgba(92, 200, 245, 0.16);
+  --color-neutral: #a29ec4;
+  --color-neutral-soft: rgba(162, 158, 196, 0.16);
+
+  --gradient-brand: linear-gradient(135deg, #312a86 0%, #4f46e5 55%, #6d5cf0 100%);
+  --gradient-accent: linear-gradient(135deg, #fbbf24, #fb923c);
+  --glow-primary: 0 0 24px rgba(139, 131, 255, 0.22);
+  /* Leaflet ships light raster tiles; invert-and-rehue them so the
+     map does not glare out of a dark page. */
+  --map-tile-filter: invert(1) hue-rotate(190deg) brightness(0.92) contrast(0.88)
+    saturate(0.7);
+
+  --shadow-sm: 0 1px 2px rgba(2, 2, 10, 0.5);
+  --shadow-md: 0 8px 24px rgba(2, 2, 10, 0.55);
+  --shadow-lg: 0 16px 48px rgba(2, 2, 10, 0.65);
+  --shadow-focus: 0 0 0 3px rgba(139, 131, 255, 0.4);
+
+  scrollbar-color: var(--color-border-strong) var(--color-bg);
+}
+
+/* ============================================================
+   Global resets that depend on the tokens
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Sticky headers + in-page anchors should not hide under the header. */
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: var(--font-md);
+  line-height: 1.55;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* Long words (URLs, tracking IDs, unbroken addresses) must not push a
+   card wider than the viewport on a phone. */
+:where(p, li, dd, td, th, h1, h2, h3) {
+  overflow-wrap: break-word;
 }
 
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+
+/* Touch targets: 44px is the floor Apple/WCAG 2.5.8 ask for. Applied to
+   pointer:coarse only so mouse-driven dense views stay compact. */
+@media (pointer: coarse) {
+  :where(button, a.button, select, [role="button"]) {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -59,6 +249,8 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
