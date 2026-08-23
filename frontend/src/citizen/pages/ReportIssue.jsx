@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CategorySelector from "../components/CategorySelector";
 import ImageUploader from "../components/ImageUploader";
@@ -62,14 +62,22 @@ export default function ReportIssue() {
     [category, location.latitude, trimmedDescription]
   );
 
-  const focusHeading = useCallback(() => {
-    requestAnimationFrame(() => headingRef.current?.focus());
-  }, []);
+  // Move focus to the step heading so the new step is announced. Tied to the
+  // render rather than to the click: a deferred focus (rAF/timeout) can land
+  // after the user has already started typing into the next step and yank the
+  // caret out of the field mid-word.
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [stepIndex]);
 
   function goTo(index) {
     setStepIndex(index);
     setSubmitError("");
-    focusHeading();
   }
 
   function next() {
