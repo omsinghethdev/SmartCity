@@ -1,0 +1,17 @@
+// TEMPORARY — not for committing.
+// Same as vite.config.js but on free ports, because another project
+// (hackInMotion) already holds 5173/8000 on this machine.
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5174,
+    strictPort: true,
+    proxy: {
+      "/api": { target: "http://localhost:8001", changeOrigin: true },
+      "/uploads": { target: "http://localhost:8001", changeOrigin: true },
+    },
+  },
+});
